@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "Course": {
+      "title": "Course",
+      "description": "A learning course containing multiple lessons.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "thumbnail": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "category": { "type": "string" },
+        "enrolled": { "type": "number" },
+        "rating": { "type": "number" },
+        "isProgramming": { "type": "boolean" }
+      },
+      "required": ["title", "description", "thumbnail", "difficulty", "category"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "A single lesson within a course.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "courseId": { "type": "string" },
+        "title": { "type": "string" },
+        "duration": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["courseId", "title", "videoUrl", "order"]
+    },
+    "Resource": {
+      "title": "Resource",
+      "description": "Educational materials including notes, cheat sheets, code snippets, infographics, and projects.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["pdf", "cheatsheet", "code", "infographic", "project"] },
+        "category": { "type": "string" },
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "url": { "type": "string" },
+        "thumbnail": { "type": "string" }
+      },
+      "required": ["title", "type", "url", "category"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "A quiz for a lesson.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correctAnswer": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["lessonId", "questions"]
+    },
+    "PracticeQuestion": {
+      "title": "PracticeQuestion",
+      "description": "Practice questions for a lesson.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "question": { "type": "string" },
+        "answer": { "type": "string" }
+      },
+      "required": ["lessonId", "question", "answer"]
+    },
+    "CodingProblem": {
+      "title": "CodingProblem",
+      "description": "Coding problems for programming courses.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "initialCode": { "type": "string" },
+        "solution": { "type": "string" },
+        "language": { "type": "string" }
+      },
+      "required": ["lessonId", "title", "description", "initialCode", "language"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Tracking user progress in courses.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "courseId": { "type": "string" },
+        "completedLessons": { "type": "array", "items": { "type": "string" } },
+        "lastAccessed": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "courseId"]
+    },
+    "LearningPath": {
+      "title": "LearningPath",
+      "description": "AI-generated learning roadmap for a specific goal.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "goal": { "type": "string" },
+        "steps": { "type": "array", "items": { "type": "object" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "goal", "steps", "createdAt"]
+    },
+    "Analytics": {
+      "title": "Analytics",
+      "description": "User learning analytics and statistics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "quizAccuracy": { "type": "number" },
+        "lessonsCompleted": { "type": "number" },
+        "timeSpent": { "type": "number" },
+        "weeklyActivity": { "type": "array", "items": { "type": "number" } }
+      },
+      "required": ["uid"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "User points, streaks, and badges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "points": { "type": "number" },
+        "streak": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["uid", "points", "streak"]
+    },
+    "ChatHistory": {
+      "title": "ChatHistory",
+      "description": "History of interactions with the AI tutor.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "messages": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["uid", "messages"]
+    },
+    "StudyPlan": {
+      "title": "StudyPlan",
+      "description": "Personalized study schedule.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "schedule": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["uid", "schedule"]
+    }
+  },
+  "firestore": {
+    "/courses/{courseId}": { "schema": "Course", "description": "Collection of courses." },
+    "/lessons/{lessonId}": { "schema": "Lesson", "description": "Collection of lessons." },
+    "/resources/{resourceId}": { "schema": "Resource", "description": "Collection of resources." },
+    "/quizzes/{quizId}": { "schema": "Quiz", "description": "Collection of quizzes." },
+    "/practice/{practiceId}": { "schema": "PracticeQuestion", "description": "Collection of practice questions." },
+    "/coding/{codingId}": { "schema": "CodingProblem", "description": "Collection of coding problems." },
+    "/userProgress/{progressId}": { "schema": "UserProgress", "description": "Collection of user progress records." },
+    "/learningPaths/{pathId}": { "schema": "LearningPath", "description": "Collection of AI learning paths." },
+    "/analytics/{userId}": { "schema": "Analytics", "description": "User analytics documents." },
+    "/achievements/{userId}": { "schema": "Achievement", "description": "User achievement documents." },
+    "/chatHistory/{userId}": { "schema": "ChatHistory", "description": "User chat history documents." },
+    "/studyPlans/{userId}": { "schema": "StudyPlan", "description": "User study plan documents." }
+  }
+}

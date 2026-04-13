@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: courses
+    // Fields: id, title, description, thumbnail, difficulty, category, enrolled, rating, isProgramming
+    //
+    // Collection: lessons
+    // Fields: id, courseId, title, duration, videoUrl, order
+    //
+    // Collection: resources
+    // Fields: id, lessonId, title, type, url
+    //
+    // Collection: quizzes
+    // Fields: id, lessonId, questions (array of {id, text, options, correctAnswer})
+    //
+    // Collection: practice
+    // Fields: id, lessonId, question, answer
+    //
+    // Collection: coding
+    // Fields: id, lessonId, title, description, initialCode, solution, language
+    //
+    // Collection: userProgress
+    // Fields: uid, courseId, completedLessons, lastAccessed
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        ((exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+         (request.auth.token.email == "priyabaskar432@gmail.com" && request.auth.token.email_verified == true) ||
+         (request.auth.token.email == "priyangabaskaran2127@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // Rules
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /connection_test/{docId} {
+      allow read: if true;
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /resources/{resourceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /practice/{practiceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /coding/{codingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /userProgress/{progressId} {
+      allow read, write: if isAuthenticated() && (progressId.matches("^" + request.auth.uid + "_.*") || (resource != null && resource.data.uid == request.auth.uid));
+    }
+
+    match /learningPaths/{pathId} {
+      allow read: if isOwner(resource.data.uid);
+      allow create: if isOwner(request.resource.data.uid);
+      allow update: if isOwner(resource.data.uid) && request.resource.data.uid == resource.data.uid;
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    match /analytics/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+
+    match /achievements/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+
+    match /chatHistory/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+
+    match /studyPlans/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.role == 'student';
+      allow update: if isOwner(userId) && request.resource.data.role == resource.data.role || isAdmin();
+    }
+  }
+}
